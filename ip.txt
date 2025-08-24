@@ -1,0 +1,103 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+// Define the Node structure for attendance records
+struct Node {
+    int studentID;
+    char date[20];
+    char status[10]; // "Present" or "Absent"
+    struct Node* next;
+};
+
+struct Node* head = NULL;
+
+// Function to add an attendance record
+void addAttendanceRecord(int id, const char* date, const char* status) {
+    struct Node* newNode = (struct Node*)malloc(sizeof(struct Node));
+    if (newNode == NULL) {
+        printf("Memory allocation failed.\n");
+        return;
+    }
+    newNode->studentID = id;
+    strcpy(newNode->date, date);
+    strcpy(newNode->status, status);
+    newNode->next = head;
+    head = newNode;
+    printf("Attendance record added successfully.\n");
+}
+
+// Function to delete an incorrect attendance record
+void deleteRecord(int id, const char* date) {
+    struct Node* current = head;
+    struct Node* prev = NULL;
+
+    while (current != NULL && (current->studentID != id || strcmp(current->date, date) != 0)) {
+        prev = current;
+        current = current->next;
+    }
+
+    if (current == NULL) {
+        printf("Record not found.\n");
+        return;
+    }
+
+    if (prev == NULL) {
+        head = current->next;
+    } else {
+        prev->next = current->next;
+    }
+
+    free(current);
+    printf("Record deleted successfully.\n");
+}
+
+// Function to search for attendance by student ID and date
+void searchAttendance(int id, const char* date) {
+    struct Node* current = head;
+    int found = 0;
+    while (current != NULL) {
+        if (current->studentID == id && strcmp(current->date, date) == 0) {
+            printf("Record Found: Student ID: %d, Date: %s, Status: %s\n", current->studentID, current->date, current->status);
+            found = 1;
+            break;
+        }
+        current = current->next;
+    }
+    if (!found) {
+        printf("Record not found.\n");
+    }
+}
+
+// Function to display all attendance records for a given date
+void displayAttendanceByDate(const char* date) {
+    struct Node* current = head;
+    printf("Attendance for Date: %s\n", date);
+    while (current != NULL) {
+        if (strcmp(current->date, date) == 0) {
+            printf("Student ID: %d, Status: %s\n", current->studentID, current->status);
+        }
+        current = current->next;
+    }
+}
+
+int main() {
+    // Add some sample records
+    addAttendanceRecord(101, "2023-10-26", "Present");
+    addAttendanceRecord(102, "2023-10-26", "Absent");
+    addAttendanceRecord(101, "2023-10-27", "Present");
+
+    // Display records for a specific date
+    displayAttendanceByDate("2023-10-26");
+    
+    // Search for a specific record
+    searchAttendance(102, "2023-10-26");
+
+    // Delete a record
+    deleteRecord(102, "2023-10-26");
+
+    // Re-display to confirm deletion
+    displayAttendanceByDate("2023-10-26");
+
+    return 0;
+}
